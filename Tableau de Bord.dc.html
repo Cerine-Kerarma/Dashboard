@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+</style>
+</helmet>
+<div style="min-height:100vh;background:#eaf2fc;font-family:'Plus Jakarta Sans',sans-serif;color:#003068;">
+
+  <!-- Header -->
+  <div style="background:#ffffff;border-bottom:1px solid #d8e6f7;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div style="width:48px;height:48px;border-radius:12px;background:#003068;display:flex;align-items:center;justify-content:center;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#fff"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#61B0FF"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#61B0FF"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="#fff"/></svg>
+      </div>
+      <div>
+        <div style="font-size:19px;font-weight:800;color:#003068;line-height:1.1;">Tableau de Bord</div>
+        <div style="font-size:13px;font-weight:500;color:#707880;margin-top:2px;">Vie De Ville · Plan De Charge</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="position:relative;">
+        <select value="{{ period }}" onChange="{{ onPeriod }}" style="appearance:none;background:#fff;border:1px solid #c9ddf5;border-radius:10px;padding:11px 40px 11px 16px;font-size:14px;font-weight:600;color:#003068;font-family:inherit;cursor:pointer;min-width:190px;outline:none;">
+          <option value="day">Dernier jour</option>
+          <option value="7d">7 derniers jours</option>
+          <option value="month">Dernier mois</option>
+          <option value="6m">6 derniers mois</option>
+          <option value="year">Année courante</option>
+        </select>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;"><path d="M6 9l6 6 6-6" stroke="#525C61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <button onClick="{{ onRefresh }}" style="width:44px;height:44px;border:1px solid #c9ddf5;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;" style-hover="background:#f0f6fe;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 12a9 9 0 11-2.64-6.36M21 4v4h-4" stroke="#004489" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:32px;max-width:1200px;margin:0 auto;">
+
+    <!-- Intro -->
+    <div style="display:inline-flex;align-items:center;gap:8px;background:#cceef5;color:#004489;font-size:12px;font-weight:700;padding:6px 12px;border-radius:20px;margin-bottom:16px;">
+      <span style="width:8px;height:8px;border-radius:50%;background:#1389FF;"></span>Données en temps réel
+    </div>
+    <h1 style="font-size:38px;font-weight:800;color:#002045;margin:0 0 8px;letter-spacing:-0.5px;">Aperçu des performances</h1>
+    <p style="font-size:15px;color:#707880;margin:0 0 28px;">Suivi des utilisateurs, connexions et activité par application.</p>
+
+    <!-- KPI cards -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:24px;">
+      <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+        <div style="background:#fff;border-radius:16px;padding:22px;box-shadow:0 1px 3px rgba(0,48,104,0.06);border:1px solid #eef4fc;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;color:#707880;text-transform:uppercase;max-width:140px;line-height:1.3;">{{ k.label }}</div>
+            <div style="width:34px;height:34px;border-radius:9px;background:{{ k.iconBg }};display:flex;align-items:center;justify-content:center;flex:none;">{{ k.icon }}</div>
+          </div>
+          <div style="font-size:36px;font-weight:800;color:#002045;line-height:1;margin-bottom:14px;">{{ k.value }}</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:{{ k.deltaBg }};color:{{ k.deltaColor }};">{{ k.deltaText }}</span>
+            <span style="font-size:12px;color:#9aa3ab;">vs période précédente</span>
+          </div>
+          <div style="height:3px;width:48px;border-radius:2px;background:{{ k.bar }};margin-top:16px;"></div>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- Row: area chart + donut -->
+    <div style="display:grid;grid-template-columns:1.9fr 1fr;gap:24px;margin-bottom:24px;">
+      <div style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 1px 3px rgba(0,48,104,0.06);border:1px solid #eef4fc;">
+        <div style="font-size:18px;font-weight:800;color:#002045;">Évolution des connexions</div>
+        <div style="font-size:13px;color:#707880;margin:2px 0 18px;">{{ trendSubtitle }}</div>
+        {{ areaChart }}
+        <div style="display:flex;gap:24px;margin-top:14px;justify-content:center;">
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#525C61;font-weight:600;"><span style="width:11px;height:11px;border-radius:50%;background:#1389FF;"></span>Vie De Ville</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#525C61;font-weight:600;"><span style="width:11px;height:11px;border-radius:50%;background:#F45600;"></span>Plan De Charge</span>
+        </div>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 1px 3px rgba(0,48,104,0.06);border:1px solid #eef4fc;display:flex;flex-direction:column;">
+        <div style="font-size:18px;font-weight:800;color:#002045;">Répartition utilisateurs</div>
+        <div style="font-size:13px;color:#707880;margin:2px 0 8px;">Par application</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;">
+          {{ donutChart }}
+          <div style="position:absolute;text-align:center;">
+            <div style="font-size:30px;font-weight:800;color:#002045;line-height:1;">{{ totalUsers }}</div>
+            <div style="font-size:11px;color:#9aa3ab;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-top:3px;">Total</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#525C61;font-weight:600;"><span style="width:11px;height:11px;border-radius:3px;background:#1389FF;"></span>Vie De Ville</span>
+            <span style="font-size:13px;font-weight:700;color:#002045;">{{ vdvUsers }}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#525C61;font-weight:600;"><span style="width:11px;height:11px;border-radius:3px;background:#F45600;"></span>Plan De Charge</span>
+            <span style="font-size:13px;font-weight:700;color:#002045;">{{ pdcUsers }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row: bar chart + per-app -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 1px 3px rgba(0,48,104,0.06);border:1px solid #eef4fc;">
+        <div style="font-size:18px;font-weight:800;color:#002045;">Générations vs Opérations</div>
+        <div style="font-size:13px;color:#707880;margin:2px 0 18px;">Comparatif par segment</div>
+        {{ barChart }}
+        <div style="display:flex;gap:24px;margin-top:14px;justify-content:center;">
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#525C61;font-weight:600;"><span style="width:11px;height:11px;border-radius:50%;background:#1389FF;"></span>Générations (VdV)</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#525C61;font-weight:600;"><span style="width:11px;height:11px;border-radius:50%;background:#F45600;"></span>Opérations (PdC)</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:24px;">
+        <!-- Vie de Ville -->
+        <div style="background:#e9f2fe;border:1px solid #cfe3fb;border-radius:16px;padding:22px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><span style="width:5px;height:22px;border-radius:3px;background:#1389FF;"></span><span style="font-size:18px;font-weight:800;color:#003068;">Vie De Ville</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <sc-for list="{{ vdvStats }}" as="s" hint-placeholder-count="4">
+              <div style="background:#fff;border-radius:11px;padding:14px 16px;border-left:3px solid {{ s.accent }};">
+                <div style="font-size:10px;font-weight:700;letter-spacing:0.6px;color:#9aa3ab;text-transform:uppercase;margin-bottom:6px;">{{ s.label }}</div>
+                <div style="font-size:23px;font-weight:800;color:#002045;">{{ s.value }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <!-- Plan de Charge -->
+        <div style="background:#ffe9dd;border:1px solid #ffd2bb;border-radius:16px;padding:22px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><span style="width:5px;height:22px;border-radius:3px;background:#F45600;"></span><span style="font-size:18px;font-weight:800;color:#7A2A00;">Plan De Charge</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <sc-for list="{{ pdcStats }}" as="s" hint-placeholder-count="4">
+              <div style="background:#fff;border-radius:11px;padding:14px 16px;border-left:3px solid {{ s.accent }};">
+                <div style="font-size:10px;font-weight:700;letter-spacing:0.6px;color:#9aa3ab;text-transform:uppercase;margin-bottom:6px;">{{ s.label }}</div>
+                <div style="font-size:23px;font-weight:800;color:#002045;">{{ s.value }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;color:#9aa3ab;font-size:12px;margin-top:32px;">Données démo · mises à jour {{ updatedAt }}</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { period: '7d', seed: 1, updatedAt: '' };
+
+  componentDidMount() {
+    this.setState({ updatedAt: new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'}) });
+  }
+
+  // deterministic pseudo-random
+  rng(i) {
+    const x = Math.sin((i + 1) * 99.7 + this.state.seed * 13.1 + this._periodNum() * 7.3) * 10000;
+    return x - Math.floor(x);
+  }
+  _periodNum() {
+    return {day:1, '7d':2, month:3, '6m':4, year:5}[this.state.period] || 2;
+  }
+
+  fmt(n) { return n.toLocaleString('fr-FR').replace(/,/g,' '); }
+
+  config() {
+    // scale factor per period
+    const mult = {day:0.16, '7d':1, month:4.1, '6m':23, year:48}[this.state.period];
+    const labels = {
+      day:   ['00h','04h','08h','12h','16h','20h'],
+      '7d':  ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],
+      month: ['S1','S2','S3','S4'],
+      '6m':  ['Jan','Fév','Mar','Avr','Mai','Jun'],
+      year:  ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc']
+    }[this.state.period];
+    const barLabels = {
+      day:   ['Nuit','Matin','Midi','A-M','Soir'],
+      '7d':  ['Lun-Mar','Mer-Jeu','Ven','Sam','Dim'],
+      month: ['S1','S2','S3','S4'],
+      '6m':  ['Jan','Fév','Mar','Avr','Mai'],
+      year:  ['T1','T2','T3','T4','Cur']
+    }[this.state.period];
+    return { mult, labels, barLabels };
+  }
+
+  series(n, base, amp, off) {
+    const a = [];
+    for (let i = 0; i < n; i++) {
+      a.push(Math.round(base + amp * (0.4 + this.rng(i + off)) ));
+    }
+    return a;
+  }
+
+  renderVals() {
+    const { mult, labels, barLabels } = this.config();
+    const vdvLine = this.series(labels.length, 150 * Math.sqrt(mult), 90 * Math.sqrt(mult), 0);
+    const pdcLine = this.series(labels.length, 90 * Math.sqrt(mult), 60 * Math.sqrt(mult), 50);
+
+    const vdvConn = vdvLine.reduce((a,b)=>a+b,0);
+    const pdcConn = pdcLine.reduce((a,b)=>a+b,0);
+    const totalConn = vdvConn + pdcConn;
+
+    const vdvUsers = Math.round(140 + 300 * Math.min(mult,1) + (this.state.period==='year'?260:this.state.period==='6m'?180:this.state.period==='month'?60:0));
+    const pdcUsers = Math.round(95 + 200 * Math.min(mult,1) + (this.state.period==='year'?180:this.state.period==='6m'?120:this.state.period==='month'?40:0));
+    const totalUsers = vdvUsers + pdcUsers;
+
+    const generations = Math.round(vdvConn * 0.6);
+    const operations = Math.round(pdcConn * 0.66);
+
+    // deltas
+    const dk = (i) => {
+      const v = (this.rng(i+200) * 14 - 7);
+      const up = v >= 0;
+      return { text: (up?'↗ ':'↘ ') + Math.abs(v).toFixed(1) + '%', up };
+    };
+    const mkDelta = (d) => ({
+      deltaText: d.text,
+      deltaBg: d.up ? '#e4efe0' : '#ffe1cd',
+      deltaColor: d.up ? '#525832' : '#F45600'
+    });
+
+    const ic = (path, color) => React.createElement('svg',{width:18,height:18,viewBox:'0 0 24 24',fill:'none'},React.createElement('path',{d:path,stroke:color,strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'}));
+    const kpis = [
+      { label:'Utilisateurs totaux', value:this.fmt(totalUsers), bar:'#002045', iconBg:'#e3effe', icon:ic('M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75','#004489'), ...mkDelta(dk(1)) },
+      { label:'Connexions totales', value:this.fmt(totalConn), bar:'#1389FF', iconBg:'#e3effe', icon:ic('M22 12h-4l-3 9L9 3l-3 9H2','#1389FF'), ...mkDelta(dk(2)) },
+      { label:'Générations · Vie De Ville', value:this.fmt(generations), bar:'#1389FF', iconBg:'#e3effe', icon:ic('M3 21h18M5 21V7l8-4v18M19 21V11l-6-4','#1389FF'), ...mkDelta(dk(3)) },
+      { label:'Opérations · Plan De Charge', value:this.fmt(operations), bar:'#F45600', iconBg:'#ffe1cd', icon:ic('M20 7h-4V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z','#F45600'), ...mkDelta(dk(4)) },
+    ];
+
+    const subMap = {day:'Suivi horaire par application', '7d':'Suivi quotidien par application', month:'Suivi hebdomadaire par application', '6m':'Suivi mensuel par application', year:'Suivi mensuel par application'};
+
+    const vdvStats = [
+      { label:'Utilisateurs', value:this.fmt(vdvUsers), accent:'#eef4fc' },
+      { label:'Connexions', value:this.fmt(vdvConn), accent:'#eef4fc' },
+      { label:'Générations de villes', value:this.fmt(generations), accent:'#1389FF' },
+      { label:'Moyenne / utilisateur', value:(vdvConn/vdvUsers).toFixed(2).replace('.',','), accent:'#eef4fc' },
+    ];
+    const pdcStats = [
+      { label:'Utilisateurs', value:this.fmt(pdcUsers), accent:'#fff' },
+      { label:'Connexions', value:this.fmt(pdcConn), accent:'#fff' },
+      { label:'Opérations rentrées', value:this.fmt(operations), accent:'#F45600' },
+      { label:'Moyenne / utilisateur', value:(pdcConn/pdcUsers).toFixed(2).replace('.',','), accent:'#fff' },
+    ];
+
+    return {
+      period: this.state.period,
+      updatedAt: this.state.updatedAt,
+      onPeriod: (e) => this.setState({ period: e.target.value }),
+      onRefresh: () => this.setState(s => ({ seed: s.seed + 1, updatedAt: new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) })),
+      kpis,
+      trendSubtitle: subMap[this.state.period],
+      totalUsers: this.fmt(totalUsers),
+      vdvUsers: this.fmt(vdvUsers),
+      pdcUsers: this.fmt(pdcUsers),
+      vdvStats, pdcStats,
+      areaChart: this.areaChart(vdvLine, pdcLine, labels),
+      donutChart: this.donut(vdvUsers, pdcUsers),
+      barChart: this.barChart(barLabels),
+    };
+  }
+
+  areaChart(s1, s2, labels) {
+    const W = 720, H = 240, pl = 44, pr = 12, pt = 14, pb = 28;
+    const iw = W - pl - pr, ih = H - pt - pb;
+    const max = Math.max(...s1, ...s2) * 1.15;
+    const n = s1.length;
+    const X = i => pl + (n===1?iw/2:(iw * i) / (n - 1));
+    const Y = v => pt + ih - (v / max) * ih;
+    const smooth = (pts) => {
+      let d = `M ${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0,y0]=pts[i],[x1,y1]=pts[i+1];
+        const cx=(x0+x1)/2;
+        d += ` C ${cx} ${y0}, ${cx} ${y1}, ${x1} ${y1}`;
+      }
+      return d;
+    };
+    const p1 = s1.map((v,i)=>[X(i),Y(v)]);
+    const p2 = s2.map((v,i)=>[X(i),Y(v)]);
+    const line1 = smooth(p1), line2 = smooth(p2);
+    const area1 = line1 + ` L ${X(n-1)} ${pt+ih} L ${X(0)} ${pt+ih} Z`;
+    const area2 = line2 + ` L ${X(n-1)} ${pt+ih} L ${X(0)} ${pt+ih} Z`;
+    const ticks = 4;
+    const e = React.createElement;
+    const grid = [];
+    for (let t=0;t<=ticks;t++){
+      const val = Math.round(max*t/ticks);
+      const y = pt+ih-(ih*t/ticks);
+      grid.push(e('line',{key:'g'+t,x1:pl,x2:W-pr,y1:y,y2:y,stroke:'#e8eef6',strokeWidth:1,strokeDasharray:'3 4'}));
+      grid.push(e('text',{key:'t'+t,x:pl-10,y:y+4,textAnchor:'end',fontSize:12,fill:'#9aa3ab',fontFamily:'inherit'},this.fmt(val)));
+    }
+    const xlabels = labels.map((l,i)=>e('text',{key:'x'+i,x:X(i),y:H-8,textAnchor:'middle',fontSize:12,fill:'#9aa3ab',fontFamily:'inherit'},l));
+    return e('svg',{viewBox:`0 0 ${W} ${H}`,style:{width:'100%',height:'auto',display:'block'}},
+      e('defs',null,
+        e('linearGradient',{id:'av1',x1:0,y1:0,x2:0,y2:1},e('stop',{offset:'0%',stopColor:'#1389FF',stopOpacity:0.22}),e('stop',{offset:'100%',stopColor:'#1389FF',stopOpacity:0})),
+        e('linearGradient',{id:'av2',x1:0,y1:0,x2:0,y2:1},e('stop',{offset:'0%',stopColor:'#F45600',stopOpacity:0.18}),e('stop',{offset:'100%',stopColor:'#F45600',stopOpacity:0}))
+      ),
+      ...grid,
+      e('path',{d:area1,fill:'url(#av1)'}),
+      e('path',{d:area2,fill:'url(#av2)'}),
+      e('path',{d:line1,fill:'none',stroke:'#1389FF',strokeWidth:3,strokeLinecap:'round'}),
+      e('path',{d:line2,fill:'none',stroke:'#F45600',strokeWidth:3,strokeLinecap:'round'}),
+      ...xlabels
+    );
+  }
+
+  donut(a, b) {
+    const e = React.createElement;
+    const total = a + b;
+    const r = 70, sw = 26, c = 2*Math.PI*r, cx=100, cy=100;
+    const fa = a/total, fb = b/total;
+    const gap = 0.012;
+    return e('svg',{viewBox:'0 0 200 200',style:{width:'180px',height:'180px'}},
+      e('circle',{cx,cy,r,fill:'none',stroke:'#1389FF',strokeWidth:sw,strokeDasharray:`${c*(fa-gap)} ${c}`,strokeDashoffset:0,strokeLinecap:'round',transform:`rotate(-90 ${cx} ${cy})`}),
+      e('circle',{cx,cy,r,fill:'none',stroke:'#F45600',strokeWidth:sw,strokeDasharray:`${c*(fb-gap)} ${c}`,strokeDashoffset:-c*fa,strokeLinecap:'round',transform:`rotate(-90 ${cx} ${cy})`})
+    );
+  }
+
+  barChart(labels) {
+    const e = React.createElement;
+    const W=540,H=300,pl=44,pr=12,pt=14,pb=34;
+    const iw=W-pl-pr, ih=H-pt-pb;
+    const n=labels.length;
+    const g1=labels.map((_,i)=>Math.round(110+60*(0.4+this.rng(i+300))));
+    const g2=labels.map((_,i)=>Math.round(70+55*(0.4+this.rng(i+400))));
+    const max=Math.max(...g1,...g2)*1.15;
+    const Y=v=>pt+ih-(v/max)*ih;
+    const slot=iw/n, bw=Math.min(26,slot*0.28);
+    const ticks=4;
+    const grid=[];
+    for(let t=0;t<=ticks;t++){
+      const val=Math.round(max*t/ticks);
+      const y=pt+ih-(ih*t/ticks);
+      grid.push(e('line',{key:'g'+t,x1:pl,x2:W-pr,y1:y,y2:y,stroke:'#e8eef6',strokeWidth:1,strokeDasharray:'3 4'}));
+      grid.push(e('text',{key:'t'+t,x:pl-10,y:y+4,textAnchor:'end',fontSize:12,fill:'#9aa3ab',fontFamily:'inherit'},this.fmt(val)));
+    }
+    const bars=[];
+    labels.forEach((l,i)=>{
+      const cx=pl+slot*i+slot/2;
+      bars.push(e('rect',{key:'a'+i,x:cx-bw-3,y:Y(g1[i]),width:bw,height:pt+ih-Y(g1[i]),rx:5,fill:'#1389FF'}));
+      bars.push(e('rect',{key:'b'+i,x:cx+3,y:Y(g2[i]),width:bw,height:pt+ih-Y(g2[i]),rx:5,fill:'#F45600'}));
+      bars.push(e('text',{key:'l'+i,x:cx,y:H-12,textAnchor:'middle',fontSize:12,fill:'#9aa3ab',fontFamily:'inherit'},l));
+    });
+    return e('svg',{viewBox:`0 0 ${W} ${H}`,style:{width:'100%',height:'auto',display:'block'}},...grid,...bars);
+  }
+}
+</script>
+</body>
+</html>
